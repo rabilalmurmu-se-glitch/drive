@@ -58,8 +58,8 @@ const Login: React.FC = () => {
     LocalStorage.setItem("user", user);
     LocalStorage.setItem("loggedIn", "true");
 
-    toast.success("✅ Login successful!");
     navigate("/");
+    toast.success("✅ Login successful!");
   };
 
   return (

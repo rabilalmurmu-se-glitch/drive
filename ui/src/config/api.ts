@@ -1,8 +1,9 @@
 import axios from "axios";
 import { LocalStorage } from "../utils/localStorage";
 
+export const API_BASEPATH = "http://localhost:5000/api/v1";
 const api = axios.create({
-  baseURL: "http://localhost:5000/api/v1",
+  baseURL: API_BASEPATH,
   headers: {
     "Content-Type": "application/json",
   },

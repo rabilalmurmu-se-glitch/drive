@@ -1,9 +1,9 @@
 export const LocalStorage = {
   setItem: (key: string, value: any) => {
-    localStorage.setItem(key, JSON.stringify({ value }));
+    sessionStorage.setItem(key, JSON.stringify({ value }));
   },
   getItem: (key: string): string | null => {
-    const item = localStorage.getItem(key);
+    const item = sessionStorage.getItem(key);
     if (item) {
       const parsed = JSON.parse(item);
       return parsed.value;
@@ -11,9 +11,9 @@ export const LocalStorage = {
     return null;
   },
   removeItem: (key: string) => {
-    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
   },
   clear: () => {
-    localStorage.clear();
+    sessionStorage.clear();
   },
 };

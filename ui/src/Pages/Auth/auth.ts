@@ -1,6 +1,7 @@
 import api from "../../config/api";
 import { AxiosError } from "axios";
 import { handleApiError } from "../../utils/HandleErrors";
+import type { NavigateFunction } from "react-router-dom";
 
 const endpoints = {
   login: "/auth/login",
@@ -64,10 +65,10 @@ export const signup = async (
   }
 };
 
-export const logout = () => {
+export const logout = (navigate: NavigateFunction) => {
   localStorage.removeItem("token");
   localStorage.removeItem("loggedIn");
-  window.location.href = "/login";
+  navigate("/login");
 };
 type errorKeys =
   | "username"

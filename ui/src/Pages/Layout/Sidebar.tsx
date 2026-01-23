@@ -6,6 +6,7 @@ import {
   FaTrash,
   FaFolderOpen,
 } from "react-icons/fa";
+import { NavLink } from "react-router-dom";
 
 const Sidebar: React.FC = () => {
   return (
@@ -26,30 +27,65 @@ const Sidebar: React.FC = () => {
       {/* Navigation */}
       <nav className="flex-1 px-4 py-6 space-y-1">
         {/* All Files */}
-        <a className="flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10">
+        <NavLink
+          to="/"
+          className={({ isActive }) =>
+            isActive
+              ? "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] bg-[rgb(var(--color-accent))]/10"
+              : "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10"
+          }
+        >
           <FaFolderOpen />
           All Files
-        </a>
+        </NavLink>
 
-        <a className="flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10">
+        <NavLink
+          to="/starred"
+          className={({ isActive }) =>
+            isActive
+              ? "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] bg-[rgb(var(--color-accent))]/10"
+              : "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10"
+          }
+        >
           <FaStar />
           Starred
-        </a>
+        </NavLink>
 
-        <a className="flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10">
+        <NavLink
+          to="/recent"
+          className={({ isActive }) =>
+            isActive
+              ? "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] bg-[rgb(var(--color-accent))]/10"
+              : "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10"
+          }
+        >
           <FaClock />
           Recent
-        </a>
+        </NavLink>
 
-        <a className="flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10">
+        <NavLink
+          to="/shared"
+          className={({ isActive }) =>
+            isActive
+              ? "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] bg-[rgb(var(--color-accent))]/10"
+              : "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10"
+          }
+        >
           <FaUserFriends />
           Shared with me
-        </a>
+        </NavLink>
 
-        <a className="flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10">
+        <NavLink
+          to="/bin"
+          className={({ isActive }) =>
+            isActive
+              ? "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] bg-[rgb(var(--color-accent))]/10"
+              : "flex items-center gap-3 px-3 py-2 rounded-lg text-[rgb(var(--color-text))] hover:bg-[rgb(var(--color-accent))]/10"
+          }
+        >
           <FaTrash />
           Bin
-        </a>
+        </NavLink>
       </nav>
     </aside>
   );

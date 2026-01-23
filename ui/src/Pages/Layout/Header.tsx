@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaSun, FaMoon, FaUser, FaSignOutAlt } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { logout } from "../Auth/auth";
 
-const themes = ["light", "amoled"] as const;
+const themes = ["light","amoled"] as const;
 
 const Header: React.FC = () => {
+  const navigate = useNavigate();
   const [themeIndex, setThemeIndex] = useState(0);
   const [openProfile, setOpenProfile] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -113,7 +114,7 @@ const Header: React.FC = () => {
               </Link>
 
               <button
-                onClick={logout}
+                onClick={() => logout(navigate)}
                 className="
                   w-full flex items-center gap-3 px-4 py-3
                   text-sm text-red-500
