@@ -165,7 +165,7 @@ const ProfileView: React.FC = () => {
 
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/10 rounded-2xl">
-          <WaveLoader size="lg" />
+          <WaveLoader />
         </div>
       )}
     </div>

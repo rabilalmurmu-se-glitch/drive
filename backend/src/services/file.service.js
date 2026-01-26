@@ -162,3 +162,39 @@ export const getStarredFilesService = async (userId) => {
     isDeleted: false,
   }).sort({ updatedAt: -1 });
 };
+
+/* ---------------------------
+   SHARE / UNSHARE
+---------------------------- */
+export const toggleShareService = async ({ fileId, userId }) => {
+  const file = await FileItem.findOne({
+    _id: fileId,
+    isDeleted: false,
+  });
+
+  if (!file) {
+    throw new Error("File not found");
+  }
+
+  const isShared = file.sharedWith.includes(userId);
+
+  await FileItem.findByIdAndUpdate(fileId, {
+    [isShared ? "$pull" : "$addToSet"]: {
+      sharedWith: userId,
+    },
+  });
+
+  return {
+    shared: !isShared,
+  };
+};
+
+/* ---------------------------
+   Get shared Files
+---------------------------- */
+export const getSharedFilesService = async (userId) => {
+  return await FileItem.find({
+    starredBy: userId,
+    isDeleted: false,
+  }).sort({ updatedAt: -1 });
+};

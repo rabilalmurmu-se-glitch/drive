@@ -34,4 +34,5 @@ export const MoveFileDTO = z.object({
 ----------------------------- */
 export const FileIdParamDTO = z.object({
   id: z.string().min(1, "❌ Invalid file id"),
+  userid: z.string().optional(),
 });

@@ -15,6 +15,24 @@ export const getUserProfileService = async (userId) => {
 };
 
 /* --------------------
+   Search User by email / username
+---------------------*/
+export const searchUserProfilesService = async (query) => {
+  if (!query?.trim()) return [];
+
+  const users = await User.find({
+    $or: [
+      { email: { $regex: query, $options: "i" } },
+      { username: { $regex: query, $options: "i" } },
+    ],
+  })
+    .select("-password -__v")
+    .limit(10);
+
+  return users;
+};
+
+/* --------------------
    Update User Profile
 ---------------------*/
 export const updateUserProfileService = async (userId, updateData) => {

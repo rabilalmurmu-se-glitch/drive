@@ -5,6 +5,7 @@ import { handleApiError } from "../../utils/HandleErrors";
 const endpoints = {
   getUserProfile: "/users/me",
   updateUserProfile: "/users/me",
+  searchUserByEmail: (email: string) => `/users/seach/${email}`,
 };
 
 export const getUserProfile = async (): Promise<{
@@ -36,6 +37,18 @@ export interface UpdateUserProfilePayload {
 export const updateUserProfile = async (payload: UpdateUserProfilePayload) => {
   try {
     const response = await api.patch(endpoints.updateUserProfile, payload);
+    return {
+      success: true,
+      data: response.data,
+    };
+  } catch (error) {
+    return handleApiError(error as AxiosError<any>);
+  }
+};
+
+export const searchUserByEmail = async (email: string) => {
+  try {
+    const response = await api.get(endpoints.searchUserByEmail(email));
     return {
       success: true,
       data: response.data,

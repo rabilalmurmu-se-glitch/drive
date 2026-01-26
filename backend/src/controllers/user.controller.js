@@ -1,4 +1,5 @@
 import {
+  getUserProfileByEmailService,
   getUserProfileService,
   updateUserProfileService,
 } from "../services/user.service.js";
@@ -9,6 +10,22 @@ import {
 export const getMyProfile = async (req, res, next) => {
   try {
     const user = await getUserProfileService(req.user.id);
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* --------------------
+   Get user Profile by email
+---------------------*/
+export const getUserProfileByEmail = async (req, res, next) => {
+  try {
+    const user = await getUserProfileByEmailService(req.params.email);
 
     res.status(200).json({
       success: true,

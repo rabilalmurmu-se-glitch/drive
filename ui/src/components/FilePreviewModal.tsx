@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { marked } from "marked";
 import { FaTimes } from "react-icons/fa";
-import { API_BASEPATH } from "../config/api";
 
 type FileItem = {
   name: string;
-  url: string;
+  url: string; // ✅ already a blob URL
   mimeType: string;
+  textContent?: string; // optional (for txt/md/json)
 };
 
 type Props = {
@@ -15,70 +15,88 @@ type Props = {
 };
 
 const FilePreviewModal: React.FC<Props> = ({ file, onClose }) => {
-  const [textContent, setTextContent] = useState("");
-  file.url = API_BASEPATH + file?.url;
-
-  useEffect(() => {
-    if (!file) return;
-
-    if (
-      file.mimeType.startsWith("text") ||
-      file.mimeType === "application/json"
-    ) {
-      fetch(file.url)
-        .then((res) => res.text())
-        .then(setTextContent);
-    }
-  }, [file]);
-
-  if (!file) return null;
-
   const renderPreview = () => {
-    /* 🖼 Image */
-    if (file.mimeType.startsWith("image")) {
-      return <img src={file.url} className="max-h-[70vh] mx-auto" />;
-    }
-
-    /* 📄 PDF */
-    if (file.mimeType === "application/pdf") {
-      return <iframe src={file.url} className="w-full h-[70vh] rounded-lg" />;
-    }
-
-    /* 🎥 Video */
-    if (file.mimeType.startsWith("video")) {
-      return <video src={file.url} controls className="w-full max-h-[70vh]" />;
-    }
-
-    /* 📝 Markdown */
-    if (file.name.endsWith(".md")) {
+    // 🖼 Images
+    if (file.mimeType.startsWith("image/")) {
       return (
-        <div
-          className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: marked(textContent) }}
+        <img
+          src={file.url}
+          className="max-h-[70vh] mx-auto rounded-lg"
+          alt={file.name}
         />
       );
     }
 
-    /* 🧾 Text / JSON */
-    if (
-      file.mimeType.startsWith("text") ||
-      file.mimeType === "application/json"
-    ) {
+    // 🎥 MP4
+    if (file.mimeType === "video/mp4") {
       return (
-        <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-auto max-h-[70vh]">
-          {file.mimeType === "application/json"
-            ? JSON.stringify(JSON.parse(textContent), null, 2)
-            : textContent}
+        <video
+          src={file.url}
+          controls
+          className="max-h-[70vh] mx-auto rounded-lg"
+        />
+      );
+    }
+
+    // 📄 PDF
+    if (file.mimeType === "application/pdf") {
+      return (
+        <iframe
+          src={file.url}
+          className="w-full h-[70vh] rounded-lg"
+          title={file.name}
+        />
+      );
+    }
+
+    // 🧾 JSON
+    if (file.mimeType === "application/json" && file.textContent) {
+      return (
+        <pre className="bg-black/80 text-green-400 p-4 rounded-lg overflow-auto max-h-[70vh]">
+          {JSON.stringify(JSON.parse(file.textContent), null, 2)}
         </pre>
       );
     }
 
-    /* ⬇ Fallback */
-    return (
-      <a href={file.url} download className="text-blue-500 underline">
-        Download file
-      </a>
-    );
+    // 📝 Markdown
+    if (
+      (file.mimeType === "text/markdown" ||
+        file.name.endsWith(".md") ||
+        file.name.endsWith(".yaml") ||
+        file.mimeType === "text/plain") &&
+      file.textContent
+    ) {
+      return (
+        <div
+          className="prose max-w-none max-h-[70vh] text-[rgb(var(--color-bg))] overflow-auto"
+          dangerouslySetInnerHTML={{
+            __html: marked(file.textContent),
+          }}
+        />
+      );
+    }
+
+    if (
+      (file.mimeType === "text/html" || file.mimeType === "text/css") &&
+      file.url
+    ) {
+      return (
+        <pre className="whitespace-pre-wrap bg-black/80 p-4 text-green-400 max-h-[70vh] overflow-auto">
+          {file.textContent}
+        </pre>
+      );
+    }
+
+    // 📃 Plain text
+    if (file.mimeType === "text/plain" && file.textContent) {
+      return (
+        <pre className="whitespace-pre-wrap max-h-[70vh] overflow-auto">
+          {file.textContent}
+        </pre>
+      );
+    }
+
+    return <p className="text-center">Preview not supported</p>;
   };
 
   return (
@@ -87,13 +105,13 @@ const FilePreviewModal: React.FC<Props> = ({ file, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="bg-[rgb(var(--color-surface))] w-[90%] max-w-4xl rounded-2xl p-6"
+        className="bg-[rgb(var(--color-text))] w-[90%] max-w-4xl rounded-2xl p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">{file.name}</h2>
-          <button onClick={onClose}>
+          <h2 className="font-semibold text-[rgb(var(--color-bg))] text-lg truncate">{file.name}</h2>
+          <button className="text-[rgb(var(--color-bg))]" onClick={onClose}>
             <FaTimes />
           </button>
         </div>

@@ -8,7 +8,11 @@ import {
   deleteFileService,
   toggleStarService,
   getStarredFilesService,
+  getSharedFilesService,
+  toggleShareService,
 } from "../services/file.service.js";
+import path from "path";
+import fs from "fs";
 
 /* ---------------------------
    Create Folder
@@ -87,6 +91,27 @@ export const getFileById = async (req, res, next) => {
       success: true,
       data: result,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* ---------------------------
+   Get Single File
+---------------------------- */
+export const getFilePreviewById = async (req, res, next) => {
+  try {
+    const result = await getFileByIdService(req.params.id, req.user.id);
+
+    const filePath = result.fileUrl;
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).send("File not found");
+    }
+
+    res.setHeader("Content-Type", result.mimeType);
+    res.setHeader("Content-Disposition", "inline");
+
+    res.sendFile(path.resolve(filePath));
   } catch (error) {
     next(error);
   }
@@ -181,6 +206,44 @@ export const toggleStar = async (req, res, next) => {
 export const getStarredFiles = async (req, res, next) => {
   try {
     const result = await getStarredFilesService(req.user.id);
+
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* ---------------------------
+   Shared / Unshared File
+---------------------------- */
+export const toggleShared = async (req, res, next) => {
+  try {
+    const result = await toggleShareService({
+      fileId: req.params.id,
+      userId: req.params.userid,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: result.shared
+        ? "File shared successfully!"
+        : "Shared file revocked",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* ---------------------------
+   Get Shared Files
+---------------------------- */
+export const getSharedFiles = async (req, res, next) => {
+  try {
+    const result = await getSharedFilesService(req.user.id);
 
     res.status(200).json({
       success: true,

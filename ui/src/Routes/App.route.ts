@@ -24,6 +24,18 @@ export const AppRoutes = createBrowserRouter([
         Component: ListPage,
       },
       {
+        path: "shared",
+        Component: ListPage,
+      },
+      {
+        path: "starred",
+        Component: ListPage,
+      },
+      {
+        path: "recent",
+        Component: ListPage,
+      },
+      {
         path: "/profile",
         Component: ProfileView,
       },

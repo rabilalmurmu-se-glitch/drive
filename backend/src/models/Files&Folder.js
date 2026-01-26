@@ -40,6 +40,14 @@ const FileItemSchema = new Schema(
       },
     ],
 
+     /* ===== SHARED ===== */
+    sharedWith: [
+      {
+        type: Types.ObjectId,
+        ref: "User",
+      },
+    ],
+
     /* ===== SOFT DELETE ===== */
     isDeleted: {
       type: Boolean,

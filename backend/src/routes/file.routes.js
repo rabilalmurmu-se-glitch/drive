@@ -11,6 +11,9 @@ import {
   deleteFile,
   toggleStar,
   getStarredFiles,
+  getFilePreviewById,
+  toggleShared,
+  getSharedFiles,
 } from "../controllers/file.controller.js";
 
 import {
@@ -38,8 +41,10 @@ router.post(
 
 router.get("/", protect, getFiles);
 router.get("/starred", protect, getStarredFiles);
+router.get("/shared", protect, getSharedFiles);
 
 router.get("/:id", protect, validate(FileIdParamDTO, "params"), getFileById);
+router.get("/preview/:id", protect, getFilePreviewById);
 
 router.patch(
   "/:id/rename",
@@ -65,6 +70,13 @@ router.patch(
 );
 
 router.delete("/:id", protect, validate(FileIdParamDTO, "params"), deleteFile);
+
+router.patch(
+  "/:id/share/:userid",
+  protect,
+  validate(FileIdParamDTO, "params"),
+  toggleShared,
+);
 /**
  * @swagger
  * tags:
@@ -172,6 +184,27 @@ router.delete("/:id", protect, validate(FileIdParamDTO, "params"), deleteFile);
 
 /**
  * @swagger
+ * /files/preview/{id}:
+ *   get:
+ *     tags: [Files]
+ *     summary: Get file preview by ID
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: File details
+ *       404:
+ *         description: File not found
+ */
+
+/**
+ * @swagger
  * /files/{id}/rename:
  *   patch:
  *     tags: [Files]
@@ -242,6 +275,41 @@ router.delete("/:id", protect, validate(FileIdParamDTO, "params"), deleteFile);
 /**
  * @swagger
  * /files/starred:
+ *   get:
+ *     tags: [Files]
+ *     summary: Get starred files
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Starred files list
+ */
+
+/**
+ * @swagger
+ * /files/{id}/share/{userid}:
+ *   patch:
+ *     tags: [Files]
+ *     summary: Share or revok a file
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Star status updated
+ */
+
+/**
+ * @swagger
+ * /files/shared:
  *   get:
  *     tags: [Files]
  *     summary: Get starred files

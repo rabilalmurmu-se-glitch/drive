@@ -6,7 +6,7 @@ export const LocalStorage = {
     const item = sessionStorage.getItem(key);
     if (item) {
       const parsed = JSON.parse(item);
-      return parsed.value;
+      return parsed.value as any;
     }
     return null;
   },

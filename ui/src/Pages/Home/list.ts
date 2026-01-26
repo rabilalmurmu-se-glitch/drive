@@ -6,10 +6,17 @@ export const endpoints = {
   getFilesAndFolders: "/files",
   createFolder: "/files/folder",
   uploadFile: "/files/upload",
+  getStarredFilesFolders: "/files/starred",
+  getSharedFilesFolders: "/files/shared",
+  getRecentFilesFolders: "/files/recent",
+  starUnstarFile: (id: string) => `/files/${id}/star`,
+  sharedFile: (fileId: string, userid: string) =>
+    `/files/${fileId}/share/${userid}`,
 };
 
 export const getFilesNfolders = async (
   parentId: string | null = null,
+  path: string,
 ): Promise<{
   success: boolean;
   data?: any;
@@ -17,9 +24,7 @@ export const getFilesNfolders = async (
   errors?: any;
 }> => {
   try {
-    const response = await api.get(
-      endpoints.getFilesAndFolders + `?parent=${parentId || ""}`,
-    );
+    const response = await api.get(getAPIPAth(path, parentId));
     return {
       success: true,
       data: response.data,
@@ -32,8 +37,41 @@ export const getFilesNfolders = async (
 
 export interface CreateFolderPayload {
   name: string;
-  parentId?: string | null;
+  parent?: string | null;
 }
+
+export const starUnstarFile = async (
+  id: string,
+): Promise<{
+  success: boolean;
+  data?: any;
+  message?: any;
+  errors?: any;
+}> => {
+  try {
+    const response = await api.patch(endpoints.starUnstarFile(id), {});
+    return {
+      success: true,
+      data: response.data,
+    };
+  } catch (err) {
+    const error = err as AxiosError<any>;
+    return handleApiError(error);
+  }
+};
+
+export const sharedFile = async (id: string, userid: string) => {
+  try {
+    const response = await api.patch(endpoints.sharedFile(id, userid), {});
+    return {
+      success: true,
+      data: response.data,
+    };
+  } catch (err) {
+    const error = err as AxiosError<any>;
+    return handleApiError(error);
+  }
+};
 
 export const createFolder = async (
   payload: CreateFolderPayload,
@@ -68,7 +106,7 @@ export const uploadFile = async (
     const formData = new FormData();
     formData.append("file", file);
     if (parentId) {
-      formData.append("parentId", parentId);
+      formData.append("parent", parentId);
     }
     const response = await api.post(endpoints.uploadFile, formData, {
       headers: {
@@ -84,3 +122,16 @@ export const uploadFile = async (
     return handleApiError(error);
   }
 };
+
+function getAPIPAth(path: string, parentId: string | null = null) {
+  switch (path) {
+    case "/shared":
+      return endpoints.getSharedFilesFolders;
+    case "/recent":
+      return endpoints.getRecentFilesFolders;
+    case "/starred":
+      return endpoints.getStarredFilesFolders;
+    default:
+      return endpoints.getFilesAndFolders + `?parent=${parentId || ""}`;
+  }
+}

@@ -1,6 +1,7 @@
 import express from "express";
 import {
   getMyProfile,
+  getUserProfileByEmail,
   updateMyProfile,
 } from "../controllers/user.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
@@ -58,5 +59,7 @@ router.get("/me", protect, getMyProfile);
  *         description: Profile updated successfully
  */
 router.patch("/me", protect, validate(updateProfileDTO), updateMyProfile);
+
+router.get("/search/:email", protect, getUserProfileByEmail);
 
 export default router;

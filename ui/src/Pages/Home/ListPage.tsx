@@ -1,22 +1,22 @@
-import React, { useState } from "react";
-import {
-  FaList,
-  FaThLarge,
-  FaFolder,
-  FaFileAlt,
-  FaEllipsisV,
-  FaEye,
-  FaShareAlt,
-  FaTrash,
-  FaPlus,
-  FaCamera,
-  FaFolderPlus,
-  FaUpload,
-} from "react-icons/fa";
+import React, { useEffect, useState } from "react";
+import FilePreviewModal from "../../components/FilePreviewModal";
+import UploadFileModal from "../../components/UploadFileModal";
+import WaveLoader from "../../components/Loader";
+
 import { getFilesNfolders } from "./list";
+import { openFile } from "../../utils/openFile";
+
 import { VscFileMedia, VscFilePdf, VscFileZip, VscJson } from "react-icons/vsc";
 import { FiFileText } from "react-icons/fi";
 import { PiVideoFill } from "react-icons/pi";
+import FileList from "../../components/FileList";
+import HeaderBar from "../../components/ListHeader";
+import FloatingActionButton from "../../components/FlotingActionButton";
+import FileGrid from "../../components/FileGrid";
+import { useLocation, useSearchParams } from "react-router-dom";
+import CreateFolderModal from "../../components/CreateFolder";
+import { handleFolderStack } from "../../utils/handleFolderStack";
+import { LocalStorage } from "../../utils/localStorage";
 
 const fileIcons = {
   "application/json": (
@@ -43,233 +43,163 @@ const fileIcons = {
 };
 
 const ListPage: React.FC = () => {
-  const [openMenu, setOpenMenu] = useState<number | null>(null);
-  const [fabOpen, setFabOpen] = useState(false);
+  const location = useLocation();
+  const [queryParams, setQueryParams] = useSearchParams();
+  const [isLoading, setIsLoading] = useState(false);
   const [filesNFolders, setFilesNFolders] = useState<any[]>([]);
   const [viewType, setViewType] = useState<"list" | "grid">("list");
-  const [previewFile, setPreviewFile] = useState<any | null>(null);
 
+  const [openMenu, setOpenMenu] = useState<number | null>(null);
+  const [fabOpen, setFabOpen] = useState(false);
 
-  const loadFilesNfolders = async () => {
-    const response = await getFilesNfolders();
-    console.log("File&Folders", response.data);
+  const [previewFile, setPreviewFile] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<any>(null);
+  const [textContent, setTextContent] = useState<any>(null);
+
+  const [isUploading, setIsUploading] = useState(false);
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false);
+
+  const [openFoldef, setOpenFolder] = useState<string | null>(
+    queryParams.get("folder"),
+  );
+  const loadFilesNfolders = async (
+    id: string | null = null,
+    isRequired = false,
+  ) => {
+    const parent = isRequired ? id : queryParams.get("folder") || id;
+    setIsLoading(true);
+    const response = await getFilesNfolders(parent, location.pathname);
+
     if (response.success) {
       setFilesNFolders(response.data?.data || []);
     }
+
+    setIsLoading(false);
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     loadFilesNfolders();
-    const close = () => setFabOpen(false);
-    if (fabOpen) {
-      window.addEventListener("click", close);
-    }
-    return () => window.removeEventListener("click", close);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const closeFab = () => setFabOpen(false);
+    if (fabOpen) window.addEventListener("click", closeFab);
+
+    return () => window.removeEventListener("click", closeFab);
   }, [fabOpen]);
 
+  const handleViewFile = (item: any) => {
+    if (!item?.fileUrl) {
+      setOpenMenu(null);
+      return;
+    }
+    openFile(item._id, setPreviewFile, setTextContent);
+    setSelectedFile(item);
+    setOpenMenu(null);
+  };
+
+  const openFolder = (item: Record<string, any>) => {
+    if (item?.fileUrl) {
+      setOpenMenu(null);
+      return;
+    }
+    handleFolderStack(item._id, "push", setQueryParams, (id) =>
+      loadFilesNfolders(id),
+    );
+
+    setOpenFolder(item._id);
+  };
+  const handleBack = (folder: string) => {
+    handleFolderStack(folder as string, "pop", setQueryParams, (id) => {
+      loadFilesNfolders(id, true);
+      setOpenFolder(id);
+    });
+  };
+
+  useEffect(() => {
+    return () => LocalStorage.setItem("folderStack", []);
+  }, []);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-[rgb(var(--color-text))]">
-          Files & Folders
-        </h1>
+      <HeaderBar
+        openFoldef={openFoldef}
+        handleBack={handleBack}
+        viewType={viewType}
+        setViewType={setViewType}
+      />
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setViewType("list")}
-            className={`p-2 cursor-pointer rounded-lg bg-[rgb(var(--color-${viewType === "list" ? "accent" : "text"}))]/10 text-[rgb(var(--color-${viewType === "list" ? "accent" : "text"}))]`}
-          >
-            <FaList />
-          </button>
-          <button
-            onClick={() => setViewType("grid")}
-            className={`p-2 cursor-pointer rounded-lg bg-[rgb(var(--color-${viewType === "grid" ? "accent" : "text"}))]/10 text-[rgb(var(--color-${viewType === "grid" ? "accent" : "text"}))]`}
-          >
-            <FaThLarge />
-          </button>
-        </div>
-      </div>
-
-      {/* LIST VIEW */}
+      {/* Content */}
       {viewType === "list" && (
-        <div>
-          {filesNFolders?.map((item, i) => (
-            <div
-              key={i}
-              className="
-              relative flex items-center justify-between px-6 py-4
-              border-b border-[rgb(var(--color-border))]
-              hover:bg-[rgb(var(--color-accent))]/5
-            "
-            >
-              <div className="flex cursor-pointer items-center gap-4">
-                {item.type === "folder" ? (
-                  <FaFolder className="text-3xl text-[rgb(var(--color-accent))]" />
-                ) : (
-                  fileIcons[item.mimeType as keyof typeof fileIcons] || (
-                    <FaFileAlt className="text-3xl text-[rgb(var(--color-muted))]" />
-                  )
-                )}
-
-                <div>
-                  <p className="font-medium text-[rgb(var(--color-text))]">
-                    {item.name}
-                  </p>
-                  <p className="text-sm text-[rgb(var(--color-muted))]">
-                    {item.type === "folder" ? "Folder" : item.size}
-                  </p>
-                </div>
-              </div>
-
-              {/* Menu Button */}
-              <button
-                onClick={() => setOpenMenu(openMenu === i ? null : i)}
-                className="text-[rgb(var(--color-muted))] cursor-pointer hover:text-[rgb(var(--color-text))]"
-              >
-                <FaEllipsisV />
-              </button>
-
-              {/* Dropdown */}
-              {openMenu === i && (
-                <div
-                  className="
-                  absolute right-6 top-14 z-10 w-44
-                  bg-[rgb(var(--color-surface))]
-                  border border-[rgb(var(--color-border))]
-                  rounded-xl shadow-lg
-                "
-                >
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-                    <FaEye /> View
-                  </button>
-
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-                    <FaShareAlt /> Share with others
-                  </button>
-
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-red-500/10 text-red-500">
-                    <FaTrash /> Delete
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <FileList
+          items={filesNFolders}
+          openMenu={openMenu}
+          setOpenMenu={setOpenMenu}
+          onView={handleViewFile}
+          onOpen={openFolder}
+          fileIcons={fileIcons}
+        />
       )}
 
-      {/* GRID VIEW */}
       {viewType === "grid" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filesNFolders.map((item, i) => (
-            <div
-              key={i}
-              className="
-              relative border border-[rgb(var(--color-border))]
-              rounded-2xl p-6 hover:shadow-md transition
-            "
-            >
-              <div className="flex cursor-pointer items-center justify-between">
-                {item.type === "folder" ? (
-                  <FaFolder className="text-4xl text-[rgb(var(--color-accent))]" />
-                ) : (
-                  <FaFileAlt className="text-4xl text-[rgb(var(--color-muted))]" />
-                )}
+        <FileGrid
+          items={filesNFolders}
+          openMenu={openMenu}
+          setOpenMenu={setOpenMenu}
+          onView={handleViewFile}
+          onOpen={openFolder}
+          fileIcons={fileIcons}
+        />
+      )}
 
-                <button
-                  onClick={() => setOpenMenu(openMenu === i ? null : i)}
-                  className="text-[rgb(var(--color-muted))] cursor-pointer hover:text-[rgb(var(--color-text))]"
-                >
-                  <FaEllipsisV />
-                </button>
-              </div>
+      {/* Preview */}
+      {previewFile && selectedFile && (
+        <FilePreviewModal
+          file={{
+            url: previewFile,
+            mimeType: selectedFile.mimeType,
+            name: selectedFile.name,
+            textContent,
+          }}
+          onClose={() => setPreviewFile(null)}
+        />
+      )}
 
-              <div className="mt-4">
-                <p className="font-semibold text-[rgb(var(--color-text))] truncate">
-                  {item.name}
-                </p>
-                <p className="text-sm text-[rgb(var(--color-muted))]">
-                  {item.type === "folder" ? "Folder" : item.size}
-                </p>
-              </div>
+      {/* Upload Modal */}
+      {isUploading && (
+        <UploadFileModal
+          parent={queryParams.get("folder")}
+          onClose={() => {
+            setIsUploading(false);
+            loadFilesNfolders(queryParams.get("folder"), true);
+          }}
+        />
+      )}
+      {isCreatingFolder && (
+        <CreateFolderModal
+          parent={queryParams.get("folder")}
+          onClose={() => {
+            setIsCreatingFolder(false);
+            loadFilesNfolders(queryParams.get("folder"), true);
+          }}
+        />
+      )}
 
-              {/* Dropdown */}
-              {openMenu === i && (
-                <div
-                  className="
-                  absolute right-4 top-14 z-10 w-44
-                  bg-[rgb(var(--color-surface))]
-                  border border-[rgb(var(--color-border))]
-                  rounded-xl shadow-lg
-                "
-                >
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-                    <FaEye /> View
-                  </button>
-
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-                    <FaShareAlt /> Share with others
-                  </button>
-
-                  <button className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-red-500/10 text-red-500">
-                    <FaTrash /> Delete
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+      {/* Loader */}
+      {isLoading && (
+        <div className="absolute top-0 inset-0 flex items-center justify-center">
+          <WaveLoader />
         </div>
       )}
-      {/* Floating Action Button */}
-      <div className="fixed bottom-6 right-6 z-50">
-        {/* Menu */}
-        {fabOpen && (
-          <div
-            className="
-        mb-3 w-48
-        bg-[rgb(var(--color-surface))]
-        border border-[rgb(var(--color-border))]
-        rounded-2xl shadow-xl
-        overflow-hidden
-      "
-          >
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-              <FaUpload />
-              Upload files
-            </button>
 
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-              <FaFolderPlus />
-              Create folder
-            </button>
-
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-[rgb(var(--color-accent))]/10 text-[rgb(var(--color-text))]">
-              <FaCamera />
-              Scan
-            </button>
-          </div>
-        )}
-
-        {/* FAB Button */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setFabOpen(!fabOpen);
-          }}
-          className="
-      w-20 h-10 rounded-2xl
-      bg-[rgb(var(--color-accent))]
-      text-white text-xl
-      flex items-center justify-center
-      shadow-lg hover:shadow-xl
-      transition cursor-pointer
-    "
-        >
-          <FaPlus
-            className={`transition-transform ${fabOpen ? "rotate-45" : ""}`}
-          />
-        </button>
-      </div>
+      {/* FAB */}
+      <FloatingActionButton
+        open={fabOpen}
+        setOpen={setFabOpen}
+        onUpload={() => setIsUploading(true)}
+        onCteate={() => setIsCreatingFolder(true)}
+      />
     </div>
   );
 };
